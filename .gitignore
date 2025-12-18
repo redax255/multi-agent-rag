@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+
+
+assets/
+components/
+docs/
+tests/
+
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# Environment Variables
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Vector Database & Cache
+data/chroma_db/
+data/vector_cache/
+*.db
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Streamlit
+.streamlit/
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+
+# Documents (user uploads)
+data/documents/*
+!data/documents/.gitkeep
+
+# Model files
+*.pkl
+*.joblib
+*.h5
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
