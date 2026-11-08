@@ -1,6 +1,6 @@
-# Path: /requirements.txt
+# Tested with Python 3.11. Installation fails on Python 3.14
+# (tokenizers 0.19.1, required by chromadb 0.4.22, has no wheel for it).
 autogen-agentchat==0.2.40
-groq==0.4.1
 langchain==0.1.5
 langchain-community==0.0.17
 chromadb==0.4.22
@@ -10,4 +10,10 @@ streamlit==1.29.0
 python-dotenv==1.0.0
 pypdf2==3.0.1
 requests==2.31.0
-beautifulsoup4==4.12.2
+
+# Indirect dependencies, capped so the pinned stack above keeps working:
+# - the stack installs numpy 1.x, and pyarrow >= 18 (used by streamlit) needs numpy 2
+# - recent onnxruntime (used by chromadb) crashes on import next to pyarrow on Windows
+numpy<2
+pyarrow<18
+onnxruntime<1.20

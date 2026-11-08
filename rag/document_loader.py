@@ -4,7 +4,6 @@ import requests
 from pathlib import Path
 from typing import List, Dict
 from PyPDF2 import PdfReader
-from bs4 import BeautifulSoup
 from config import Config
 
 class DocumentLoader:
