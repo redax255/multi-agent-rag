@@ -19,6 +19,7 @@ class BaseAgent(ABC):
             }],
             "temperature": Config.TEMPERATURE,
             "max_tokens": Config.MAX_TOKENS,
+            "reasoning_effort": Config.REASONING_EFFORT,
             "timeout": Config.TIMEOUT
         }
     

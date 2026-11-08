@@ -9,8 +9,13 @@ class Config:
     GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
     
     # Model Configuration
-    MODEL_NAME = "llama-3.1-8b-instant"  # Modèle Groq valide
-    MAX_TOKENS = 3072  # Augmenté pour éviter les coupures
+    # llama-3.1-8b-instant was shut down by Groq on 2026-08-16;
+    # openai/gpt-oss-20b is the replacement Groq recommends.
+    MODEL_NAME = "openai/gpt-oss-20b"
+    # gpt-oss is a reasoning model: its reasoning tokens count toward MAX_TOKENS,
+    # so a low effort keeps room for the answer and reduces latency.
+    REASONING_EFFORT = "low"
+    MAX_TOKENS = 3072
     TEMPERATURE = 0.8
     
     # RAG Configuration
