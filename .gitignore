@@ -15,13 +15,6 @@ lib64/
 parts/
 sdist/
 var/
-
-
-assets/
-components/
-docs/
-tests/
-
 wheels/
 *.egg-info/
 .installed.cfg
@@ -80,3 +73,4 @@ htmlcov/
 .coverage
 .coverage.*
 coverage.xml
+.pytest_cache/
