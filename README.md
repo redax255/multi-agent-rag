@@ -1,163 +1,114 @@
-# 🤖 Système Multi-Agent RAG
+# Multi-Agent RAG Debate
 
-Un système intelligent où 4 agents IA collaborent pour analyser des documents et générer des rapports équilibrés via des débats structurés.
+Four LLM agents debate a question using your own documents as context. A researcher states the facts, an optimist argues for, a pessimist argues against, and a moderator writes a final report with recommendations.
 
-## 🎯 Vue d'ensemble
+Built with AutoGen, ChromaDB and Llama 3.1 (served by Groq), with a Streamlit chat interface.
 
-Cette application démontre une architecture IA moderne combinant :
-- **Multi-Agent Systems** : 4 agents spécialisés qui débattent
-- **RAG (Retrieval-Augmented Generation)** : Analyse de documents intelligente
-- **Interface moderne** : Streamlit avec design personnalisé
+<!-- Screenshot: add docs/screenshot.png, then uncomment the next line. -->
+<!-- ![App screenshot](docs/screenshot.png) -->
 
-## 🏗️ Architecture
+## How it works
 
-### Agents Spécialisés
-- **🔍 Researcher** : Collecte et analyse les données factuelles
-- **😊 Optimist** : Identifie les opportunités et potentiels
-- **😐 Pessimist** : Analyse les risques et défis
-- **⚖️ Moderator** : Synthétise et génère des conclusions équilibrées
+```mermaid
+flowchart LR
+    U[Question + uploaded PDF/TXT] --> R[Retriever<br/>ChromaDB + MiniLM]
+    R --> P[Initial prompt:<br/>topic + retrieved context]
+    P --> A1[Researcher] --> A2[Optimist] --> A3[Pessimist] --> A4[Moderator]
+    A4 --> F[Final report]
+```
 
-### Technologies
-- **AutoGen** : Orchestration multi-agent
-- **Groq API** : LLM (Llama 3.1 8B)
-- **LangChain** : Pipeline RAG
-- **Chroma** : Base vectorielle
-- **Streamlit** : Interface utilisateur
-- **Sentence Transformers** : Embeddings
+1. **Indexing.** Uploaded files are split into chunks of 1,000 characters (200 overlap) with LangChain's `RecursiveCharacterTextSplitter`, embedded with `all-MiniLM-L6-v2` (Sentence-Transformers) and stored in ChromaDB.
+2. **Retrieval.** The question is embedded and the 3 closest chunks are kept if their cosine distance is below 0.8. They are added to the prompt that starts the debate.
+3. **Debate.** An AutoGen `GroupChat` with a fixed speaker order runs one pass: Researcher, then Optimist, then Pessimist, then Moderator. Each agent sees the previous messages.
+4. **Report.** The Moderator's message is the conclusion: executive summary, strengths, concerns, recommendations and next steps.
 
-## 🚀 Installation
+| Agent | Role (from its system prompt) |
+|---|---|
+| Researcher | Extracts key facts, figures and gaps from the context |
+| Optimist | Highlights strengths and opportunities, backed by the research |
+| Pessimist | Points out risks and weaknesses, with suggested fixes |
+| Moderator | Combines the three views into prioritized recommendations |
 
-### Prérequis
-- Python 3.10+
-- Clé API Groq (gratuite)
+## Tech stack
 
-### Étapes
-1. **Clone le repository**
+- **AutoGen** (`autogen-agentchat` 0.2): agents and group chat
+- **Llama 3.1 8B Instant** via the **Groq** OpenAI-compatible API
+- **ChromaDB**: vector store
+- **Sentence-Transformers**: `all-MiniLM-L6-v2` embeddings
+- **LangChain**: text splitting only
+- **PyPDF2**: PDF text extraction
+- **Streamlit**: chat UI
+
+## Installation
+
+Requires **Python 3.11** (the version tested; installation fails on 3.14) and a free [Groq API key](https://console.groq.com/).
+
 ```bash
-git clone https://github.com/ton-username/multi-agent-rag.git
+git clone https://github.com/redax255/multi-agent-rag.git
 cd multi-agent-rag
-```
-
-2. **Crée l'environnement virtuel**
-```bash
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# ou
-venv\Scripts\activate  # Windows
-```
-
-3. **Installe les dépendances**
-```bash
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env            # then put your key in .env
 ```
 
-4. **Configure les variables d'environnement**
-```bash
-cp .env.template .env
-# Ajoute ta clé Groq API dans .env
-```
+The first run downloads the embedding model (about 90 MB) from Hugging Face.
 
-5. **Lance l'application**
+## Usage
+
 ```bash
 streamlit run streamlit_app.py
 ```
 
-## 💡 Utilisation
+1. Upload one or more PDF or TXT files in the sidebar.
+2. Type a question, for example: *"Based on this report, should we launch the project this year?"*
+3. Wait for the debate to finish. The four agents' messages are then shown in order, ending with the Moderator's report.
 
-1. **Upload tes documents** (PDF, TXT) dans la sidebar
-2. **Pose ta question** dans le chat
-3. **Observe les agents débattre** en temps réel
-4. **Reçois une analyse équilibrée** avec recommandations
+The interface labels are in French.
 
-## 📊 Exemple d'Utilisation
+Command-line demos (they call the Groq API):
 
-**Input** : "Analyser les opportunités d'investissement dans l'automobile électrique au Maroc"
-
-**Output** :
-- **Researcher** : Données factuelles sur le marché
-- **Optimist** : Opportunités et potentiel de croissance
-- **Pessimist** : Risques et défis à considérer
-- **Moderator** : Synthèse équilibrée avec recommandations
-
-## 🛠️ Structure du Projet
-```
-multi-agent-rag/
-├── agents/              # Agents IA spécialisés
-│   ├── researcher.py
-│   ├── optimist.py
-│   ├── pessimist.py
-│   └── moderator.py
-├── core/               # Orchestration
-│   └── debate_orchestrator.py
-├── rag/                # Pipeline RAG
-│   ├── document_loader.py
-│   ├── vector_store.py
-│   └── retriever.py
-├── components/         # Interface Streamlit
-├── data/               # Documents et base vectorielle
-├── config.py           # Configuration
-├── streamlit_app.py    # Application principale
-└── requirements.txt
+```bash
+python scripts/run_debate.py            # no documents
+python scripts/run_debate_with_rag.py   # with a small fictional sample document
 ```
 
-## 🔧 Configuration
+## Tests
 
-### Variables d'environnement (.env)
+```bash
+pip install -r requirements-dev.txt
+pytest
 ```
-GROQ_API_KEY=your_groq_api_key_here
+
+The 18 tests run offline: no API key, no network, no model download. They cover document loading, chunking and search in ChromaDB (with a fake embedding model), retrieval filtering, and a full debate with stubbed LLM replies to check the speaker order and the final report.
+
+## Project structure
+
+```
+agents/        Researcher, Optimist, Pessimist, Moderator (system prompts + AutoGen setup)
+core/          DebateOrchestrator: group chat and speaker order
+rag/           Document loading, ChromaDB vector store, retriever
+scripts/       Manual demo scripts (need a Groq key)
+tests/         Offline pytest suite
+config.py      Model, RAG and debate settings
+streamlit_app.py
 ```
 
-### Paramètres (config.py)
-- **Modèle** : llama-3.1-8b-instant
-- **Max tokens** : 3072
-- **Rounds de débat** : 8-10
-- **Chunk size** : 1000 tokens
+## Limitations
 
-## 📈 Fonctionnalités
+- **One pass only.** Each agent speaks once (4 LLM calls). Agents do not reply to each other in several rounds.
+- **No streaming.** The interface shows the messages only after the whole debate has finished.
+- **Small model, no evaluation.** It uses an 8B model and the quality of the reports has not been measured.
+- **Limited retrieval.** At most 3 chunks (truncated to 500 characters each) reach the agents, and only once, in the first prompt.
+- **Re-indexing on every question.** A new ChromaDB collection is built for each question, and old collections stay on disk in `data/chroma_db/`.
+- **Single user, local use.** Uploads replace the previous files in `data/documents/`. Messages are rendered as raw HTML in the chat, so the app is not meant to be exposed publicly.
+- **Old pinned versions.** The dependencies date from 2024 and do not install on recent Python versions.
+- **Prompt in the chat.** The prompt that starts the debate (with the retrieved context) is shown in the chat as a Researcher message.
 
-- ✅ **Multi-Agent authentique** avec communication bidirectionnelle
-- ✅ **RAG Pipeline** pour analyse documentaire
-- ✅ **Interface moderne** avec design personnalisé
-- ✅ **Upload multi-formats** (PDF, TXT)
-- ✅ **Débats temps réel** avec visualisation
-- ✅ **Analyses équilibrées** pro/contre
-- ✅ **Architecture modulaire** et extensible
+## Author
 
-## 🎨 Interface
+Reda Ikarnade · [GitHub](https://github.com/redax255) · [LinkedIn](https://www.linkedin.com/in/reda-ikarnade)
 
-Interface moderne avec palette de couleurs professionnelle :
-- Header gradient
-- Chat bubbles stylisées
-- Font serif élégante (Crimson Text)
-- Design responsive
+## License
 
-## 📝 Cas d'Usage
-
-- **Analyse de CV** et recommandations d'amélioration
-- **Études de marché** avec perspectives multiples
-- **Due diligence** d'investissement
-- **Analyse de documents** complexes
-- **Aide à la décision** stratégique
-
-## 🤝 Contribution
-
-Les contributions sont bienvenues ! N'hésite pas à :
-1. Fork le projet
-2. Créer une branche feature
-3. Commit tes changements
-4. Ouvrir une Pull Request
-
-## 📄 Licence
-
-MIT License - voir le fichier LICENSE
-
-## 👨‍💻 Auteur
-
-**IKARNADE REDA**
-- Étudiant M2SI à INSEA
-- Spécialisation IA & Data Science
-- [LinkedIn](https://linkedin.com/in/reda-ikarnade) | [GitHub](https://github.com/redax255)
-
----
-
-*Développé dans le cadre du portfolio technique pour stage PFE 2025*
+[MIT](LICENSE)
