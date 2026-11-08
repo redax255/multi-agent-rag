@@ -101,6 +101,8 @@ streamlit_app.py
 - **No evaluation.** The quality of the reports has not been measured.
 - **Reasoning model.** GPT-OSS reasoning tokens count toward the 3,072-token output limit. With a long reasoning, an answer can be cut short; the effort is set to `low` to reduce this risk.
 - **External model.** The app depends on a model hosted by Groq, which can be retired (as happened with `llama-3.1-8b-instant`). The model name is set in `config.py`.
+- **Live run with GPT-OSS not yet verified.** After the switch to `openai/gpt-oss-20b`, the request format is checked by the tests, but no debate has been run against the Groq API yet.
+- **Response cache.** AutoGen 0.2 caches LLM replies in `.cache/` (default seed 41). The same question on the same documents replays the previous debate; delete `.cache/` to get a new one.
 - **Limited retrieval.** At most 3 chunks (truncated to 500 characters each) reach the agents, and only once, in the first prompt.
 - **Re-indexing on every question.** A new ChromaDB collection is built for each question, and old collections stay on disk in `data/chroma_db/`.
 - **Single user, local use.** Uploads replace the previous files in `data/documents/`. Messages are rendered as raw HTML in the chat, so the app is not meant to be exposed publicly.
