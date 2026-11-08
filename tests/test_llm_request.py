@@ -27,8 +27,11 @@ FAKE_COMPLETION = {
 
 
 @pytest.fixture
-def captured_requests(monkeypatch):
+def captured_requests(monkeypatch, tmp_path):
     """Answer every HTTP call with a canned completion and record the request."""
+    # AutoGen 0.2 caches LLM replies in ./.cache by default; use an empty folder
+    # so a reply from an earlier run is not replayed instead of a real request.
+    monkeypatch.chdir(tmp_path)
     requests = []
 
     def fake_send(self, request, **kwargs):

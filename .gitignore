@@ -42,6 +42,7 @@ ENV/
 .ipynb_checkpoints
 
 # Vector Database & Cache
+.cache/
 data/chroma_db/
 data/vector_cache/
 *.db
