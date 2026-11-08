@@ -2,7 +2,7 @@
 
 Four LLM agents debate a question using your own documents as context. A researcher states the facts, an optimist argues for, a pessimist argues against, and a moderator writes a final report with recommendations.
 
-Built with AutoGen, ChromaDB and Llama 3.1 (served by Groq), with a Streamlit chat interface.
+Built with AutoGen, ChromaDB and GPT-OSS 20B (served by Groq), with a Streamlit chat interface.
 
 <!-- Screenshot: add docs/screenshot.png, then uncomment the next line. -->
 <!-- ![App screenshot](docs/screenshot.png) -->
@@ -32,7 +32,7 @@ flowchart LR
 ## Tech stack
 
 - **AutoGen** (`autogen-agentchat` 0.2): agents and group chat
-- **Llama 3.1 8B Instant** via the **Groq** OpenAI-compatible API
+- **GPT-OSS 20B** (`openai/gpt-oss-20b`, reasoning effort `low`) via the **Groq** OpenAI-compatible API. The project first used `llama-3.1-8b-instant`, which Groq shut down on 2026-08-16.
 - **ChromaDB**: vector store
 - **Sentence-Transformers**: `all-MiniLM-L6-v2` embeddings
 - **LangChain**: text splitting only
@@ -80,7 +80,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The 18 tests run offline: no API key, no network, no model download. They cover document loading, chunking and search in ChromaDB (with a fake embedding model), retrieval filtering, and a full debate with stubbed LLM replies to check the speaker order and the final report.
+The 19 tests run offline: no API key, no network, no model download. They cover document loading, chunking and search in ChromaDB (with a fake embedding model), retrieval filtering, a full debate with stubbed LLM replies to check the speaker order and the final report, and the HTTP request sent to Groq (model and parameters).
 
 ## Project structure
 
@@ -98,7 +98,9 @@ streamlit_app.py
 
 - **One pass only.** Each agent speaks once (4 LLM calls). Agents do not reply to each other in several rounds.
 - **No streaming.** The interface shows the messages only after the whole debate has finished.
-- **Small model, no evaluation.** It uses an 8B model and the quality of the reports has not been measured.
+- **No evaluation.** The quality of the reports has not been measured.
+- **Reasoning model.** GPT-OSS reasoning tokens count toward the 3,072-token output limit. With a long reasoning, an answer can be cut short; the effort is set to `low` to reduce this risk.
+- **External model.** The app depends on a model hosted by Groq, which can be retired (as happened with `llama-3.1-8b-instant`). The model name is set in `config.py`.
 - **Limited retrieval.** At most 3 chunks (truncated to 500 characters each) reach the agents, and only once, in the first prompt.
 - **Re-indexing on every question.** A new ChromaDB collection is built for each question, and old collections stay on disk in `data/chroma_db/`.
 - **Single user, local use.** Uploads replace the previous files in `data/documents/`. Messages are rendered as raw HTML in the chat, so the app is not meant to be exposed publicly.
